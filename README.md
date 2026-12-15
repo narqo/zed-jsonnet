@@ -23,7 +23,7 @@ The [jsonnet-language-server][] settings can be changed in the `lsp` section of 
 
 ## Related Projects
 
-- [tree-sitter-jsonnet](https://github.com/sourcegraph/tree-sitter-jsonnet)
+- [tree-sitter-jrsonnet](https://github.com/deltarocks/tree-sitter-jrsonnet)
 - [jsonnet-language-server](https://github.com/grafana/jsonnet-language-server)
 
 ## Development

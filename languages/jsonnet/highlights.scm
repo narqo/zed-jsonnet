@@ -1,164 +1,99 @@
-(id) @variable
-(comment) @comment
+(ident) @variable
+
+[
+  (line_comment)
+  (block_comment)
+] @comment
 
 ; Literals
-(null) @constant.builtin
-(string) @string
+"null" @constant.builtin
+["true" "false"] @boolean
 (number) @number
+
 [
-  (true)
-  (false)
-] @boolean
+  (string)
+  (verbatim_string)
+  (string_block)
+] @string
+
+[
+  "self"
+  "super"
+  (dollar)
+] @variable.special
+
+((ident_ref (ident) @variable.special)
+ (#eq? @variable.special "std"))
 
 ; Keywords
-"for" @repeat
-"in" @keyword.operator
-"function" @keyword.function
 [
+  "local"
+  "assert"
+  "function"
+  "error"
+  "tailstrict"
   "if"
   "then"
   "else"
-] @conditional
-[
-  (local)
-  (tailstrict)
-  "function"
-  "assert"
-  "error"
+  "for"
+  "import"
+  "importstr"
+  "importbin"
 ] @keyword
-
-[
-  (dollar)
-  (self)
-  (super)
-] @variable.builtin
-((id) @variable.builtin
- (#eq? @variable.builtin "std"))
 
 ; Operators
 [
-  (multiplicative)
-  (additive)
-  (bitshift)
-  (comparison)
-  (equality)
-  (bitand)
-  (bitxor)
-  (bitor)
-  (and)
-  (or)
-  (unaryop)
+  "+" "-" "*" "/" "%"
+  "<<" ">>"
+  "<" "<=" ">" ">=" "in"
+  "==" "!="
+  "&" "^" "|"
+  "&&" "||" "??"
+  "!" "~" "="
 ] @operator
 
 ; Punctuation
-[
-  "["
-  "]"
-  "{"
-  "}"
-  "("
-  ")"
-] @punctuation.bracket
+["[" "]" "{" "}" "(" ")"] @punctuation.bracket
+["." "," ";" ":"] @punctuation.delimiter
+["::" ":::" "..." "?"] @punctuation.special
+(field "+" @punctuation.special)
+(suffix_object_apply (object "{" @punctuation.special))
 
-[
-  "."
-  ","
-  ";"
-  ":"
-] @punctuation.delimiter
+; Fields, parameters and function definitions
+(field_name
+  [
+    (ident)
+    (string)
+    (verbatim_string)
+    (string_block)
+  ] @property)
 
-[
-  "::"
-  ":::"
-] @punctuation.special
+(suffix_index (ident) @property)
+(param (ident) @variable.parameter)
+(destruct_field (ident) @variable.parameter)
+(destruct_rest (ident) @variable.parameter)
 
+(bind . (ident) @function (params))
 (field
-  (fieldname) "+" @punctuation.special)
+  (field_name
+    [
+      (ident)
+      (string)
+      (verbatim_string)
+      (string_block)
+    ] @function)
+  (params))
 
-; Imports
-[
-  (import)
-  (importstr)
-] @include
+; Calls are sibling suffixes of identifiers and field accesses.
+([
+   (ident_ref (ident) @function)
+   (suffix_index (ident) @function)
+ ]
+ .
+ [(line_comment) (block_comment)]*
+ .
+ (suffix_apply))
 
-; References
+(arg . (ident) @variable.parameter "=")
 
-; Make reference same color as parameter
-; (may incur performance issues on big files)
-; Depends on locals.scm
-((id) @parameter.reference
- (#is? @parameter.reference parameter))
-
-((id) @function.reference
- (#is? @function.reference function))
-
-((id) @var.reference
- (#is? @var.reference var))
-((id) @define
- (#is? @var.reference var))
-
-; References do not apply to static field IDs
-; Workaround for `(#is-not? local)` not supported
-(fieldname (id) @field)
-(fieldname (string
-             (string_start) @text.strong
-             (string_content) @field
-             (string_end) @text.strong
-           ))
-
-; But it does apply if ID in an expression
-(fieldname
- ("["
-  (id) @parameter.reference
-  "]"
-  (#is? @parameter.reference parameter)))
-(fieldname
- ("["
-  (id) @define
-  "]"
-  (#is? @var.reference var)))
-
-; Functions
-(field
-  function: (fieldname (id) @function))
-(field
-  function: (fieldname
-              (string
-                (string_start) @text.strong
-                (string_content) @function
-                (string_end) @text.strong
-              )))
-(param
-  identifier: (id) @parameter)
-
-(bind (id) @define)
-(bind function: (id) @function)
-
-; Function call
-(functioncall
-  (fieldaccess
-    last: (id) @function.call
-  )?
-  (fieldaccess_super
-    (id) @function.call
-  )?
-  (id)? @function.call
-  "("
-  (args
-    (named_argument
-      (id) @parameter
-    )
-  )?
-  ")"
-)
-
-; Emphasize implicit plus usage
-(implicit_plus
-  (_ "}"? @text.danger)
-  (object
-    "{" @text.danger
-  )
-)
-
-; ERROR
 (ERROR) @error
