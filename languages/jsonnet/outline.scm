@@ -1,18 +1,15 @@
-; Capture `bind`, not `local_bind`: `local_bind` extends through the
-; expression after the semicolon, so every chained local would contain
-; all later locals and the outline would nest them.
-(local_bind
-  (local) @context
-  (bind (id) @name) @item
-)
+; Each bind ends before the body of the local expression, keeping
+; chained and comma-separated bindings at the same outline level.
+; The grammar also puts array destructuring identifiers directly under bind.
+((local_expr
+  "local" @context
+  (bind . (ident) @name) @item)
+ (#match? @item "^[A-Za-z_]"))
 
 ; `local foo = ...` inside an object literal.
-(objlocal
-  (local) @context
-  (bind (id) @name) @item
-)
+((member_local
+  "local" @context
+  (bind . (ident) @name) @item)
+ (#match? @item "^[A-Za-z_]"))
 
-(
-  field
-  (fieldname) @name
-) @item
+(field (field_name) @name) @item

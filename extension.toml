@@ -7,8 +7,8 @@ authors = ["Vladimir Varankin <vladimir@varank.in>"]
 repository = "https://github.com/narqo/zed-jsonnet"
 
 [grammars.jsonnet]
-repository = "https://github.com/sourcegraph/tree-sitter-jsonnet"
-commit = "ddd075f1939aed8147b7aa67f042eda3fce22790"
+repository = "https://github.com/deltarocks/tree-sitter-jrsonnet"
+commit = "2fe8d1b58c920e672551757a00860a14c71fdb9b"
 
 [language_servers.jsonnet-language-server]
 name = "Jsonnet Language Server"
