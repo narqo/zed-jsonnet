@@ -68,7 +68,6 @@
     (string_block)
   ] @property)
 
-(suffix_index (ident) @property)
 (param (ident) @variable.parameter)
 (destruct_field (ident) @variable.parameter)
 (destruct_rest (ident) @variable.parameter)
